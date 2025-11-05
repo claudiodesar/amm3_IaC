@@ -1,0 +1,59 @@
+---
+- name: Instalar e configurar Apache (Ubuntu)
+  hosts: web
+  become: true
+
+  handlers:
+    - name: restart apache
+      service:
+        name: "{{ apache_service }}"
+        state: restarted
+
+  tasks:
+    - name: Garantir que o Apache está instalado
+      package:
+        name: "{{ apache_pkg }}"
+        state: present
+
+    - name: Habilitar módulo rewrite
+      command: a2enmod rewrite
+      register: mod_rewrite
+      changed_when: "'Enabling module rewrite' in (mod_rewrite.stdout | default(''))"
+      notify: restart apache
+
+    - name: Copiar configuração customizada
+      template:
+        src: "{{ custom_conf_src }}"
+        dest: "{{ custom_conf_dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+      notify: restart apache
+
+    - name: Ativar conf custom
+      command: a2enconf custom
+      register: conf_custom
+      changed_when: "'Enabling conf custom' in (conf_custom.stdout | default(''))"
+      notify: restart apache
+
+    - name: Garantir docroot existe
+      file:
+        path: "{{ docroot }}"
+        state: directory
+        owner: www-data
+        group: www-data
+        mode: "0755"
+
+    - name: Publicar página inicial (template)
+      template:
+        src: "../templates/index.html.j2"
+        dest: "{{ docroot }}/index.html"
+        owner: www-data
+        group: www-data
+        mode: "0644"
+
+    - name: Garantir serviço Apache habilitado e iniciado
+      service:
+        name: "{{ apache_service }}"
+        state: started
+        enabled: true

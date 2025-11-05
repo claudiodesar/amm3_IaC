@@ -1,0 +1,49 @@
+---
+- name: Deploy de app estática no Apache
+  hosts: web
+  become: true
+  vars:
+    app_repo: "https://github.com/claudiodesar/amm3_IaC.git"
+    app_version: "master"
+    workdir: /tmp/app-src
+    docroot: /var/www/html
+    apache_service: apache2
+
+  handlers:
+    - name: reload apache
+      service:
+        name: "{{ apache_service }}"
+        state: reloaded
+
+  tasks:
+    - name: Garantir git instalado
+      package:
+        name: git
+        state: present
+
+    - name: Obter código da aplicação
+      git:
+        repo: "{{ app_repo }}"
+        dest: "{{ workdir }}"
+        version: "{{ app_version }}"
+        force: true
+
+    - name: Sincronizar arquivos da aplicação para o docroot
+      command: rsync -a --delete "{{ workdir }}/" "{{ docroot }}/"
+      notify: reload apache
+
+    - name: Ajustar propriedade e permissões
+      file:
+        path: "{{ docroot }}"
+        owner: www-data
+        group: www-data
+        recurse: true
+        mode: "0644"
+
+    - name: Ajustar propriedade e permissões (dirs 755, arquivos 644)
+      ansible.builtin.file:
+        path: "{{ docroot }}"
+        owner: www-data
+        group: www-data
+        mode: "u=rwX,g=rX,o=rX"   # X = executável apenas em diretórios/arquivos já executáveis
+        recurse: true

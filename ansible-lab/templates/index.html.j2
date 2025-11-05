@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-br">
+  <head><meta charset="utf-8"><title>OK - Apache</title></head>
+  <body style="font-family: system-ui; max-width: 720px; margin: 40px auto;">
+    <h1>Apache no ar ✅</h1>
+    <p>ServerName: <strong>{{ server_name }}</strong></p>
+    <p>Docroot: <code>{{ docroot }}</code></p>
+    <hr>
+    <small>Gerado por Ansible em {{ ansible_date_time.date }} {{ ansible_date_time.time }}.</small>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+server_name: vm-ansible-lab.local
+docroot: /var/www/html
+
+# Apache em Ubuntu
+apache_pkg: apache2
+apache_service: apache2
+
+# Caminhos de conf (Ubuntu)
+custom_conf_src: ../templates/custom.conf.j2
+custom_conf_dest: /etc/apache2/conf-available/custom.conf
+
+# Repositório da aplicação
+app_repo: https://github.com/claudiodesar/amm3_IaC
+workdir: /tmp/app-src
+app_version: master
